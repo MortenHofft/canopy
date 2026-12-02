@@ -3,6 +3,7 @@
 // in the match report, and a click on a tip opens a card with the links to gbif.org. No page errors.
 //   node tests/browser/scripts/check-gbif-map.mjs [--url http://127.0.0.1:5311/]   (dev server: npm run dev in examples/gbif-map)
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { chromiumPath } from './chromium.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -107,6 +108,26 @@ ok(
   (await page.locator('.phylo-search [role=option]').allInnerTexts()).some((t) => t.includes('Acacia Mill.')),
   'search finds the root by its GBIF name',
 );
+
+// ---- a tree and a CSV of one's own, as GBIF writes the CSV (label is the ID, a row for every node, a match to the order)
+await page.locator('#tree-file').setInputFiles(fileURLToPath(new URL('../../../data/gbif-map/annotated.nwk', import.meta.url)));
+await page.locator('#csv-file').setInputFiles(fileURLToPath(new URL('../../../data/gbif-map/annotated.taxa.csv', import.meta.url)));
+await page.waitForFunction(() => window.__example.viewer.getTree().tipCount === 4);
+await page.waitForFunction(() => /3 of 4 tips matched/.test(document.getElementById('summary').textContent));
+ok((await page.locator('#unmatched li').allInnerTexts()).join() === 'Unknown_barcode_BOLD-AAY9497', 'the tip GBIF could not match is listed');
+ok((await page.locator('#unused li').allInnerTexts()).join() === 'none', 'the rows of inner nodes (no label) are not reported as rows without a tip');
+await sleep(300);
+l = await labels();
+ok(l.Pinales_Pinaceae_Pinus_jeffreyi === 'Pinales Gorozh.', `the tip shows the name GBIF interpreted it as (${l.Pinales_Pinaceae_Pinus_jeffreyi})`);
+await click('Pinales_Pinaceae_Pinus_jeffreyi');
+hrefs = await page.locator('.tip-card a').evaluateAll((as) => as.map((a) => a.href));
+ok(hrefs[0] === 'https://www.gbif.org/taxon/C7ZVH', `its card links to the taxon (${hrefs[0]})`);
+await click('Unknown_barcode_BOLD-AAY9497');
+ok((await page.locator('.tip-card dd').allInnerTexts()).includes('TAXON_MATCH_NONE'), 'a tip GBIF could not match shows its match issue');
+await page.locator('#tree-file').setInputFiles({ name: 'bad.nwk', mimeType: 'text/plain', buffer: Buffer.from('(((') });
+await sleep(300);
+ok((await ev(() => window.__example.viewer.getTree().tipCount)) === 4, 'a tree file that does not parse leaves the tree as it was');
+ok(/bad\.nwk/.test(await page.locator('#status').innerText()), 'and says which file failed');
 
 await browser.close();
 console.log(failures ? `FAILED (${failures})` : 'OK');

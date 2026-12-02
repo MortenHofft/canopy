@@ -11,6 +11,7 @@ its result: `taxonKey`, `scientificName` (the name GBIF interprets the label as)
 | The tree and the CSV, kept apart                   | `parseNewick`, `parseSidecar(csv, { idColumn: 'nameInTree' }).bind(tree)` from `@canopy/io`                                              |
 | GBIF name, name in the tree, or both on the tips   | `formatLabel(label, node)` through `viewer.setOptions`: the name is read from the sidecar by node, also for the named root       |
 | A popup on a tip or the root with links to gbif.org | `viewer.on('click')` with `preventDefault()`, and `Overlay`                                                  |
+| A tree file and a GBIF CSV of your own             | the two file inputs in the bar: Newick or NEXUS (gzipped or not) through `parseTree`, the CSV bound with `idColumn` `label` (GBIF's annotation CSV) or `nameInTree`, then `viewer.setTree`. A file that does not parse changes nothing |
 | Tips with no row, rows with no tip                 | `binding.report` (`tipsWithoutRow`, `unmatchedIds`)                                                          |
 
 ```
