@@ -80,7 +80,7 @@ function showCard(e: TreeEvent): void {
   const label = e.isTip ? e.tipId! : tree.nodeName(e.node); // a tip, or a named inner node with a row
   const gbif = binding.get(e.node, 'scientificName');
   const key = binding.get(e.node, 'taxonKey');
-  const gbifId = binding.get(e.node, 'gbifId');
+  const occurrence = binding.get(e.node, 'gbifId'); // the occurrence that holds the sequence of the tip, not a taxon
   const issues = binding.get(e.node, 'matchIssues');
   const h = document.createElement('h3');
   h.textContent = String(gbif ?? original(label));
@@ -88,8 +88,9 @@ function showCard(e: TreeEvent): void {
   const rows: [string, string][] = [
     ['In the tree', label],
     ['GBIF name', String(gbif ?? 'no match')],
-    ['Taxon key', String(key ?? gbifId ?? 'no match')],
+    ['Taxon key', String(key ?? 'no match')],
     ...(issues === undefined ? [] : ([['Match issues', String(issues)]] as [string, string][])),
+    ...(occurrence === undefined ? [] : ([['Occurrence', String(occurrence)]] as [string, string][])),
     ...(e.isTip ? [] : ([['Tips', String(e.tipCount)]] as [string, string][])),
   ];
   for (const [k, v] of rows) {
@@ -102,7 +103,8 @@ function showCard(e: TreeEvent): void {
   const links = document.createElement('p');
   links.className = 'links';
   if (key !== undefined) links.append(link(`https://www.gbif.org/taxon/${encodeURIComponent(String(key))}`, 'Taxon on gbif.org'));
-  else if (gbifId !== undefined) links.append(link(`https://www.gbif.org/species/${encodeURIComponent(String(gbifId))}`, 'Taxon on gbif.org'));
+  if (occurrence !== undefined)
+    links.append(link(`https://www.gbif.org/occurrence/${encodeURIComponent(String(occurrence))}`, 'Sequence occurrence'));
   links.append(link(`https://www.gbif.org/occurrence/search?verbatimScientificName=${encodeURIComponent(label)}`, 'Occurrences with this name'));
   const close = document.createElement('button');
   close.type = 'button';
@@ -143,7 +145,7 @@ function showReport(): void {
   const unmatched: string[] = [];
   for (let r = 0; r < tree.tipCount; r++) {
     const node = tree.tipNode[r];
-    if (binding.get(node, 'taxonKey') === undefined && binding.get(node, 'gbifId') === undefined) unmatched.push(tree.tipLabels[r]);
+    if (binding.get(node, 'taxonKey') === undefined) unmatched.push(tree.tipLabels[r]);
   }
   document.getElementById('summary')!.textContent =
     `${tree.tipCount - unmatched.length} of ${tree.tipCount} tips matched a GBIF taxon in the CSV` +
@@ -193,5 +195,100 @@ const treeInput = document.getElementById('tree-file') as HTMLInputElement;
 const csvInput = document.getElementById('csv-file') as HTMLInputElement;
 treeInput.addEventListener('change', () => void onFile(treeInput, 'tree'));
 csvInput.addEventListener('change', () => void onFile(csvInput, 'csv'));
+
+// ---------------------------------------------------------------- from the GBIF API
+
+// A dataset's phylogeny endpoint lists its tree files, each with its trees; a tree's file is at <file>/<index> and its interpreted CSV
+// (the same nodes, with the names and keys GBIF matched) at the tree's `interpretedUrl`.
+const API = 'https://api.gbif-test.org/v1/experimental/dataset/';
+interface ApiTree {
+  index: number;
+  name?: string;
+  externalNodeCount: number;
+  interpretedUrl: string;
+}
+interface ApiFile {
+  fileName: string;
+  format: string;
+  trees: ApiTree[];
+  treesTruncated: boolean;
+}
+const uuidInput = document.getElementById('dataset') as HTMLInputElement;
+const treeSelect = document.getElementById('api-tree') as HTMLSelectElement;
+let apiFiles: ApiFile[] = [];
+let datasetKey = '';
+let request = 0; // a slow answer must not replace a later choice
+
+async function getJson<T>(url: string): Promise<T> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return (await r.json()) as T;
+}
+async function getText(url: string): Promise<string> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  return (await decode(new Uint8Array(await r.arrayBuffer()))).text;
+}
+
+async function listTrees(): Promise<void> {
+  const uuid = uuidInput.value.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i)?.[0]; // a pasted gbif.org link works too
+  if (!uuid) {
+    status.textContent = 'Enter a dataset key (a UUID).';
+    return;
+  }
+  const mine = ++request;
+  status.textContent = 'Asking GBIF for the trees…';
+  try {
+    const files = await getJson<ApiFile[]>(`${API}${uuid}/phylogeny`);
+    if (mine !== request) return;
+    apiFiles = files;
+    datasetKey = uuid;
+    const options: HTMLOptionElement[] = [];
+    files.forEach((f, fi) =>
+      f.trees.forEach((t, ti) =>
+        options.push(
+          new Option(
+            `${f.fileName}${f.trees.length > 1 ? ` #${t.index}` : ''}${t.name ? ` ${t.name}` : ''}, ${t.externalNodeCount} tips`,
+            `${fi}/${ti}`,
+          ),
+        ),
+      ),
+    );
+    treeSelect.replaceChildren(new Option('Choose a tree…', ''), ...options);
+    treeSelect.hidden = options.length === 0;
+    const more = files.some((f) => f.treesTruncated) ? ' (the list of some files is cut)' : '';
+    status.textContent = options.length ? `${options.length} trees${more}.` : 'This dataset has no trees.';
+    if (options.length === 1) {
+      treeSelect.selectedIndex = 1;
+      await loadApiTree();
+    }
+  } catch (err) {
+    status.textContent = err instanceof Error ? err.message : String(err);
+  }
+}
+
+async function loadApiTree(): Promise<void> {
+  const [fi, ti] = treeSelect.value.split('/').map(Number);
+  const file = apiFiles[fi];
+  const t = file?.trees[ti];
+  if (!t) return;
+  const mine = ++request;
+  status.textContent = `Loading ${file.fileName}…`;
+  try {
+    const base = `${API}${datasetKey}/phylogeny/${encodeURIComponent(file.fileName)}/${t.index}`;
+    // the API names its own URL with http; a page on https cannot fetch that
+    const [treeFile, interpreted] = await Promise.all([getText(base), getText(t.interpretedUrl.replace(/^http:/, 'https:'))]);
+    if (mine !== request) return;
+    show(treeFile, interpreted);
+    status.textContent = `${file.fileName}${file.trees.length > 1 ? ` #${t.index}` : ''}, from GBIF`;
+  } catch (err) {
+    if (mine === request) status.textContent = err instanceof Error ? err.message : String(err);
+  }
+}
+document.getElementById('api-form')!.addEventListener('submit', (e) => {
+  e.preventDefault();
+  void listTrees();
+});
+treeSelect.addEventListener('change', () => void loadApiTree());
 
 Object.assign(window, { __example: { viewer, card } });

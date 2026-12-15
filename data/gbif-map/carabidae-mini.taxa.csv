@@ -1,0 +1,6 @@
+nodeId,parentId,label,nodeType,support,gbifId,scientificName,taxonKey,matchIssues
+0,,,INTERNAL,,,,,
+1,0,,INTERNAL,,,,,
+2,1,ID6208,TIP,,1252047350,"Macrogyrus Régimbart, 1883",Q7V45,TAXON_MATCH_HIGHERRANK
+3,1,ID31132,TIP,,1252043450,"Gyrinidae Latreille, 1810",KV99J,
+4,0,ID6201,TIP,,1252048221,"Hygrobia hermanni (Fabricius, 1775)",PW8ZK,

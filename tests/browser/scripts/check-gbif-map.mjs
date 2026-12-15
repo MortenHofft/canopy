@@ -3,6 +3,7 @@
 // in the match report, and a click on a tip opens a card with the links to gbif.org. No page errors.
 //   node tests/browser/scripts/check-gbif-map.mjs [--url http://127.0.0.1:5311/]   (dev server: npm run dev in examples/gbif-map)
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromiumPath } from './chromium.mjs';
 const require = createRequire(import.meta.url);
@@ -128,6 +129,42 @@ await page.locator('#tree-file').setInputFiles({ name: 'bad.nwk', mimeType: 'tex
 await sleep(300);
 ok((await ev(() => window.__example.viewer.getTree().tipCount)) === 4, 'a tree file that does not parse leaves the tree as it was');
 ok(/bad\.nwk/.test(await page.locator('#status').innerText()), 'and says which file failed');
+
+// ---- from the GBIF API (answered here by the fixture: the check does not need the network)
+const fx = (f) => readFileSync(fileURLToPath(new URL(`../../../data/gbif-map/${f}`, import.meta.url)), 'utf8');
+const KEY = '507aebc3-40da-4381-83be-53efb8ef092a';
+const API = `https://api.gbif-test.org/v1/experimental/dataset/${KEY}/phylogeny`;
+const interpretedUrl = `${API.replace('https', 'http')}/mini.tree/0/interpreted`; // the API gives http
+const seen = [];
+await page.route('https://api.gbif-test.org/**', (route) => {
+  const u = route.request().url();
+  seen.push(u);
+  const cors = { 'access-control-allow-origin': '*' };
+  if (u === API) {
+    const tree = { index: 0, externalNodeCount: 3, interpretedUrl };
+    return route.fulfill({ headers: cors, json: [{ fileName: 'mini.tree', format: 'NEWICK', trees: [tree], treesTruncated: false }] });
+  }
+  if (u === `${API}/mini.tree/0`) return route.fulfill({ headers: cors, contentType: 'text/plain', body: fx('carabidae-mini.nwk') });
+  if (u === `${API}/mini.tree/0/interpreted`) return route.fulfill({ headers: cors, contentType: 'text/csv', body: fx('carabidae-mini.taxa.csv') });
+  return route.fulfill({ status: 404, headers: cors, body: '' });
+});
+await page.locator('#dataset').fill(`https://www.gbif.org/dataset/${KEY}`);
+await page.locator('#api-form button').click();
+await page.waitForFunction(() => window.__example.viewer.getTree().tipCount === 3);
+ok(
+  seen.every((u) => u.startsWith('https://')),
+  `every request is https, though the API names its interpreted URL with http (${seen.length})`,
+);
+await page.waitForFunction(() => /3 of 3 tips matched/.test(document.getElementById('summary').textContent));
+await sleep(300);
+l = await labels();
+ok(l.ID6201 === 'Hygrobia hermanni (Fabricius, 1775)', `the tips show the names GBIF interpreted (${l.ID6201})`);
+await click('ID6208');
+hrefs = await page.locator('.tip-card a').evaluateAll((as) => as.map((a) => a.href));
+ok(hrefs[0] === 'https://www.gbif.org/taxon/Q7V45', `the card links to the taxon (${hrefs[0]})`);
+ok(hrefs.includes('https://www.gbif.org/occurrence/1252047350'), 'and to the occurrence that holds the sequence (gbifId)');
+ok((await page.locator('.tip-card dd').allInnerTexts()).includes('TAXON_MATCH_HIGHERRANK'), 'and shows the match issue');
+ok(/mini\.tree, from GBIF/.test(await page.locator('#status').innerText()), 'the status names the tree loaded');
 
 await browser.close();
 console.log(failures ? `FAILED (${failures})` : 'OK');

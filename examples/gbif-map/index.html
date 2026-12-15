@@ -21,6 +21,12 @@
     <main>
       <div id="tree" class="tree"></div>
       <aside>
+        <h2>From GBIF</h2>
+        <form id="api-form" class="api">
+          <input id="dataset" aria-label="Dataset key" placeholder="Dataset key (UUID)" />
+          <button type="submit">Find trees</button>
+          <select id="api-tree" aria-label="Tree" hidden></select>
+        </form>
         <h2>Matching</h2>
         <p id="status" class="muted" role="status"></p>
         <p id="summary"></p>

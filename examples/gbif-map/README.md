@@ -12,6 +12,7 @@ its result: `taxonKey`, `scientificName` (the name GBIF interprets the label as)
 | GBIF name, name in the tree, or both on the tips   | `formatLabel(label, node)` through `viewer.setOptions`: the name is read from the sidecar by node, also for the named root       |
 | A popup on a tip or the root with links to gbif.org | `viewer.on('click')` with `preventDefault()`, and `Overlay`                                                  |
 | A tree file and a GBIF CSV of your own             | the two file inputs in the bar: Newick or NEXUS (gzipped or not) through `parseTree`, the CSV bound with `idColumn` `label` (GBIF's annotation CSV) or `nameInTree`, then `viewer.setTree`. A file that does not parse changes nothing |
+| A dataset of GBIF's phylogeny API                   | "From GBIF" in the side panel: `GET /v1/experimental/dataset/<key>/phylogeny` lists the files and trees; the tree file (`<file>/<n>`) and the tree's `interpretedUrl` CSV (fetched as https) are shown as an upload would be. `gbifId` is the occurrence with the sequence, linked on the card. The API is `api.gbif-test.org`; the browser check answers it with a fixture |
 | Tips with no row, rows with no tip                 | `binding.report` (`tipsWithoutRow`, `unmatchedIds`)                                                          |
 
 ```
