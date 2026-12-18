@@ -25,7 +25,32 @@ Examples:
 [`data/`](data); see [data/README.md](data/README.md) for what each tree is for and its licence. Design notes and the measurements behind
 the viewer are in [`docs/design`](docs/design).
 
-The packages are not published yet; their names are placeholders.
+The packages are not published to a registry yet; their names are placeholders.
+
+### Using the packages before they are published
+
+**From release tarballs** (preferred). A tag `v<version>` runs `.github/workflows/release.yml`, which builds the packages and attaches
+`canopy-viewer-<version>.tgz`, `canopy-react-…`, `canopy-tree-ops-…` and `canopy-io-…` to a GitHub release. The tarballs hold the built `dist/`
+(per-file ES modules), so an app needs no aliases and no TypeScript upgrade. List all four you use, with their URLs, in `package.json`:
+
+```json
+"dependencies": {
+  "@canopy/viewer": "https://github.com/MortenHofft/canopy/releases/download/v0.1.0/canopy-viewer-0.1.0.tgz",
+  "@canopy/io": "https://github.com/MortenHofft/canopy/releases/download/v0.1.0/canopy-io-0.1.0.tgz"
+}
+```
+
+The packages depend on each other at the same version (`@canopy/react` on `@canopy/viewer`); a tarball of one satisfies that when it is listed
+too (checked with local `file:` tarballs of all four; the release URLs are **unverified** until the first tag is pushed). The URLs are plain
+https, so the lockfile has no `git+ssh` entries. Build the tarballs yourself with `npm run build && npm pack -w packages/viewer` (and the others).
+
+**From a git checkout** (what the first embedding in gbif-web did, as reported there; **unverified** here). The packages' `@canopy/source`
+entry points are TypeScript, and a git dependency is not built, so the app has to:
+
+- alias each `@canopy/<package>` (and `@canopy/viewer/viewer.css`) to `node_modules/canopy/packages/<package>/src/index.ts` in the bundler and in
+  `tsconfig` `paths`, in every bundler config the app has (a second Vite config for a library build needs the same aliases);
+- use TypeScript 5.9 or later and `lib: ES2022` (the sources use `Object.hasOwn` and generic `Uint8Array`);
+- pin the commit, and watch for npm rewriting a `git+https://` dependency to `git+ssh://` in the lockfile, which fails in CI without a key.
 
 ## Quick start
 
