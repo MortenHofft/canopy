@@ -18,12 +18,12 @@ Three sets of node ids at once, each a different tree:
 Around them: the colours (`clades`) and the collapsed clades, which are node ids of `tree` and must follow their tips through an edit
 (`followClades`); the focus, which navigation keeps through edits (`remapFocus`); the history of steps with the node map of each edit, trimmed to
 a memory budget (`trimHistory`, `treeBytes`); and the map the viewer is given so it keeps the view (`treeMap`, composed over up to three legs).
-None of this touches React except the `useState` that holds it, and it is about 300 lines of `Explorer.tsx`.
+None of this touches React except the `useState` that holds it, and it is a large part of `Explorer.tsx` (not counted).
 
 The gap the issue names: **no function maps a node of `tree` back to a node of `published`**. The explorer needs none (its sidecar is not bound
 to ids), but an app with a sidecar does. The history already holds the maps: `toPublished` is `invertMap` composed over `history[k].map` for k from
-the last step down to 1, as `back` does for Undo. An edit that adds nodes (a reroot adds none; a midpoint root can add the new root) has no node
-to send back, so `toPublished` gives -1 for it. **Unverified:** that every op's map is invertible this way; `back` relies on it for Undo, and the
+the last step down to 1, as `back` does for Undo. An edit that adds a node has none to send back, so `toPublished` would give -1 for it (`back` says the same of an edit that added nodes; which ops do, if any, I
+have not checked). **Unverified:** that every op's map is invertible this way; `back` relies on it for Undo, and the
 explorer's check covers Undo and Reset, not every op.
 
 ## Proposed split

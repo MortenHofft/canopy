@@ -25,6 +25,21 @@ Chromium).
 | [`src/DebugPanel.tsx`](src/DebugPanel.tsx), [`src/debug.ts`](src/debug.ts) | the debug panel (`?debug=1`) and a view written down and restored (`?view=`) |
 | [`src/TreePicker.tsx`](src/TreePicker.tsx) | the tree picker: the groups, and a last option that opens a file input, as the playground's (`../shared/picker.ts`) |
 
+## Reusing its icons
+
+Most of the explorer's glyphs are not ours, so copying them carries a notice (`THIRD_PARTY_NOTICES` has the texts):
+
+| File | Origin | Licence | If you copy one |
+|---|---|---|---|
+| `src/icons.tsx` (the Rectangular and Circular layout icons, search, export and the rest of the toolbar) | Reactree (reactreejs 1.0.3) | MIT | keep Reactree's copyright and licence notice |
+| `src/icons-click.tsx` (the click actions Reroot and Colour) | paths from react-icons, each under its set's licence | see `THIRD_PARTY_NOTICES` | keep that set's notice |
+| `src/icons-feather.tsx` (Inspect, Fit, Subtree, Collapse, Expand all, Up one level, Back to root) | Feather | MIT | keep Feather's notice |
+| `src/icons-ours.tsx` | drawn for this repository | Apache-2.0 | none beyond the repository's licence |
+
+So the layout icons are **not** Apache-2.0: an app that copies them needs the MIT notice of Reactree. They are not exported from a package,
+because a package would have to carry those notices; apps that want other glyphs can draw their own (the click actions are five: Inspect,
+Collapse, Subtree, Reroot, Colour, see the table below).
+
 ## What the explorer demonstrates
 
 Each control and the API behind it.
