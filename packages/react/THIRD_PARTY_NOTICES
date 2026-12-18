@@ -1,0 +1,47 @@
+Third-party notices of @canopy/react
+
+@canopy/react is licensed under Apache-2.0 (see LICENSE). The icons exported from `@canopy/react/icons` include third-party material
+under the licences below, which require these notices to stay with copies of the icons. The files of `src/icons/` say which icon is whose.
+
+--------------------------------------------------------------------------------
+Toolbar icons of the tree explorer
+
+Source: reactreejs 1.0.3, https://github.com/vaaloo/reactreejs (src/icons.tsx and the inline SVGs of src/Reactree.tsx)
+Used in: src/icons/reactree.tsx
+Licence: MIT
+
+MIT License
+
+Copyright (c) 2026 Valentin Gorgodian
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+--------------------------------------------------------------------------------
+Click action icons of the tree explorer
+
+Source: SVG paths copied from react-icons 5.5.0, https://github.com/react-icons/react-icons (each icon under its own set's licence)
+Used in: src/icons/click.tsx
+
+  Colour    IoMdColorFill           Ionicons 4, https://github.com/ionic-team/ionicons, MIT, Copyright (c) 2015-present Ionic
+  Reroot    BsFillSkipStartFill     Bootstrap Icons, https://github.com/twbs/icons, MIT, Copyright (c) 2019-2024 The Bootstrap Authors
+
+Icons of the tree explorer's toolbar and click actions
+
+Source: SVG paths copied from Feather 4.29.2, https://github.com/feathericons/feather, MIT, Copyright (c) 2013-2023 Cole Bemis
+Used in: src/icons/feather.tsx
+
+  Subtree, Up one level, Back to root  arrow-down-right, corner-up-left (Back to root with a bar added)
+  Fit, Inspect                         maximize, mouse-pointer
+  Collapse, Expand all                 minimize-2, maximize-2, each with its lower-left arrow mirrored to the right
+
+The MIT licence text above applies to the MIT-licensed icons, with these copyright lines.

@@ -1,6 +1,6 @@
 // The icons of the click action select, copied as SVG paths from react-icons 5.5.0 (https://github.com/react-icons/react-icons, ISC-style
 // MIT licence of the package itself) so the example needs no dependency. Each icon keeps the licence of its own set; the notices are in
-// THIRD_PARTY_NOTICES at the root. Only the JSX wrapper and the names are ours; they are sized with the font (1em).
+// THIRD_PARTY_NOTICES of this package. Only the JSX wrapper and the names are ours; they are sized with the font (1em).
 //
 //   IconColour   IoMdColorFill            Ionicons 4, MIT
 //   IconReroot   BsFillSkipStartFill      Bootstrap Icons, MIT

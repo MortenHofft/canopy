@@ -6,6 +6,7 @@ Parsers for phylogenetic tree files and the tree model they produce.
 - `parseNexus(text, treeIndex?, options?)` (or `parseNexus(text, options)`): reads a NEXUS `TREES` block, including a `TRANSLATE` table and files with several trees.
 - `nexusIndex(text, options?)` and `nexusTrees(text, options?)`: for NEXUS files with many trees (posterior samples, bootstrap sets). `nexusIndex` makes one fast pass that parses no tree and returns `index.trees` (for each tree: `index`, `name`, the offsets `start`/`end` of its TREE command in the text (JavaScript string indices, UTF-16 code units, not bytes), `isDefault` for `TREE *`, `rooted` from `[&R]`/`[&U]`, `weight` from `[&W n]` (null unless a finite number), and `state`, the MCMC state in the names `STATE_n` (BEAST) and `gen.n` (MrBayes)), the notes about the file (`index.ignored`) and `index.parse(i)`, which reads tree `i` alone with the TRANSLATE table and TAXA block that apply to it, in time that does not depend on `i`. `nexusTrees` is a generator over the same: `for (const { tree, info } of nexusTrees(text)) ...`. Each result also has `translateEntries` and the notes that depend on that tree's tips (`ignored`: taxa mismatch, taxon numbers, the sequence blocks against the tips). An error in one tree is thrown when that tree is asked for; the trees before it stay readable. The index and its `trees` are frozen. Made-up posterior of 10,000 trees of 200 tips (`npm run bench:posterior`, one random tree repeated; Node 22, this sandbox, one run each): 43 MB, index 65 ms, one tree 1.5 to 10 ms, all trees 2.4 s, heap 63 MB; with a comment on every node (`-- --annotated`): 163 MB, index 376 ms, all trees 4.0 s, heap 184 MB. Real files: `npm run bench`.
 - `parsePhyloXml(text, treeIndex?, options?)` (or `parsePhyloXml(text, options)`): reads one `<phylogeny>` of a phyloXML file (see below).
+- `parseInWorker(input, options?)` (`@canopy/io/worker`): the same parse in a Web Worker, with progress and cancel: use it for anything large (a 31 MB file with 2.4M tips) so the page does not freeze. See [Large files](#parsing-in-a-web-worker).
 - `toNewick(tree, options?)`: writes a tree back to Newick. `{ annotations: true }` writes `tree.annotations` back in BEAST syntax.
 - `toNexus(tree, options?)`: writes a NEXUS file (a TAXA block and the tree, through a TRANSLATE table unless `translate: false`; `treeName`; `annotations: true` as for `toNewick`).
 - `TreeModel`: a rooted tree on typed arrays in preorder. The descendant tips of every node are a contiguous rank range, and every query is iterative. It satisfies the `TreeData` interface of `@canopy/viewer`, so it can be passed to the viewer as it is.
@@ -157,6 +158,35 @@ tree.annotations.column('posterior'); // Float64Array by node index, NaN where a
 
 ## Parsing in a Web Worker
 
+**Large files: start here.** `parseNewick` and `parseNexus` run on the calling thread, one task the page cannot respond during. For a large
+file use `parseInWorker`: it takes the bytes, so the download is yours to show, as in this sketch (the explorer's `loadTree` in
+[examples/explorer/src/trees.ts](../../examples/explorer/src/trees.ts) does the same; the sketch as written here is **unverified**):
+
+```ts
+import { parseInWorker } from '@canopy/io/worker';
+
+async function loadTree(url: string, show: (step: string, fraction?: number) => void) {
+  const res = await fetch(url);
+  const size = Number(res.headers.get('content-length')) || undefined; // absent, or the compressed size when the host compresses
+  const chunks: Uint8Array[] = [];
+  let got = 0;
+  for (const reader = res.body!.getReader(); ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    got += value.length;
+    show('download', size && Math.min(1, got / size));
+  }
+  const bytes = new Uint8Array(got);
+  chunks.reduce((at, c) => (bytes.set(c, at), at + c.length), 0);
+  const { tree } = await parseInWorker(bytes, { onProgress: (p) => show(p.phase, p.total ? p.done! / p.total : undefined) });
+  return tree;
+}
+```
+
+The parse has no progress of its own inside the `parse` phase (one synchronous call in the worker); the phases around it (`read`, `inflate`
+or `decode`, `pack`, `labels`) do report how far they are.
+
 `@canopy/io/worker` parses in a worker, so the page stays responsive while a large tree loads (the 2.39M-tip Open Tree takes about
 1.1 s to parse, which on the main thread is one task the page cannot respond during; numbers in
 [docs/design/worker-parse.md](../../docs/design/worker-parse.md)):
@@ -185,7 +215,8 @@ const { tree, nexus } = await parseInWorker(bytes, {
   webpack 5 and Parcel bundle as a worker of its own (with Vite, a copy of the package that is pre-bundled by `optimizeDeps` loses the
   worker file: exclude `@canopy/io` there, **unverified** beyond the Vite build of the examples). A bundler that does not handle it, or an
   app that hosts the file itself, passes `worker: () => new Worker(myUrl, { type: 'module' })`, with `myUrl` serving
-  `@canopy/io/parse-worker` bundled (it imports the parser). - **No build step**: the single-file browser build (`@canopy/io/browser`) exports `parseInWorker` too. Its worker is the file
+  `@canopy/io/parse-worker` bundled (it imports the parser).
+- **No build step**: the single-file browser build (`@canopy/io/browser`) exports `parseInWorker` too. Its worker is the file
   `dist/browser/io-parse-worker.js`, which must be served next to `io.js` (same folder, no import-map entry needed). If the build is loaded from
   another origin, such as a CDN, a worker cannot start from there directly: `createParseWorker` then starts a small module of its own
   that imports the file, so the CDN must send CORS headers (checked against a second local origin in `check-no-build.mjs`; **unverified**

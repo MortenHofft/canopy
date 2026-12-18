@@ -1,5 +1,5 @@
 // The toolbar icons of Reactree (reactreejs 1.0.3, https://github.com/vaaloo/reactreejs, src/icons.tsx and the inline SVGs of
-// src/Reactree.tsx), copied so this example looks like it. Only the JSX wrapper and the names are ours.
+// src/Reactree.tsx), copied so the explorer looks like it, and exported for apps that want the same glyphs (the MIT notice below goes with them). Only the JSX wrapper and the names are ours.
 //
 // MIT License. Copyright (c) 2026 Valentin Gorgodian (the copyright line of the reactreejs LICENSE).
 // Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files

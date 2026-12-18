@@ -26,6 +26,22 @@ function Tree({ tree, onPick }) {
 `controls`, `tooltip` and `nodeMenu` use the viewer's own controls and popups. The props and their identity rules are in
 [the viewer's API docs](../viewer/docs/api.md#treeview).
 
+## Icons
+
+`@canopy/react/icons` exports the explorer's toolbar glyphs as React components (`IconRect`, `IconCirc` for the two layouts, `IconSearch`,
+`IconExport`, `IconInspect`, `IconCollapse`, `IconFit`, `IconReroot`, `IconColour` and the rest; each is `() => <svg>` in `currentColor`, 10 to
+15 px). They are tree-shakeable: importing one brings only its file.
+
+```tsx
+import { IconSearch, IconFit } from '@canopy/react/icons';
+```
+
+Most of them are not ours, which is why the package's licence is `Apache-2.0 AND MIT`: Reactree's (MIT), Feather's (MIT), Ionicons' and
+Bootstrap Icons' (MIT, through react-icons). **Their notices travel with the package** in
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES); an app that bundles the icons keeps that file (or the copyright lines in it) with what it ships. The
+files in `src/icons/` say which icon is whose; `ours.tsx` is Apache-2.0 like the rest. The click actions of the explorer are five (Inspect, Collapse,
+Subtree, Reroot, Colour); there is no list of them to import, the explorer's README has the table.
+
 ## Hooks
 
 Four hooks give React the `TreeViewer` behind a `<TreeView>` and what changes on it, built on the viewer's own events:

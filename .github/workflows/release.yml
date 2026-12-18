@@ -1,0 +1,36 @@
+name: release
+
+# Builds the four packages and attaches their tarballs (npm pack) to a GitHub release, for apps that take them by URL until the packages are
+# on a registry (README: "Using the packages before they are published"). Run by pushing a tag: git tag v0.1.0 && git push origin v0.1.0.
+# The tag must equal the packages' version, which are kept the same (they depend on each other at that exact version).
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  tarballs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:packages
+      - name: The tag is the version of every package
+        run: |
+          for p in viewer react tree-ops io; do
+            v=$(node -p "require('./packages/$p/package.json').version")
+            [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "packages/$p is $v, the tag is $GITHUB_REF_NAME"; exit 1; }
+          done
+      - run: |
+          mkdir tarballs
+          for p in viewer react tree-ops io; do npm pack -w packages/$p --pack-destination tarballs; done
+      - run: gh release create "$GITHUB_REF_NAME" tarballs/*.tgz --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

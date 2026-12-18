@@ -158,6 +158,46 @@ test('NodeMenu: opens with the items as a default action of click, with a role o
   assert.equal(document.activeElement, v.element, 'focus goes back to the tree');
 });
 
+test('NodeMenu: an item with an href is a link that the browser follows; onSelect gets the click on the item, and the menu closes after it', async () => {
+  const v = fakeViewer();
+  const got = [];
+  const m = new NodeMenu({
+    items: () => [
+      {
+        id: 'tax',
+        label: 'Taxon on gbif.org',
+        href: 'https://www.gbif.org/taxon/ABC',
+        target: '_blank',
+        onSelect: (e, ev) => got.push([e.node, ev.ctrlKey]),
+      },
+      { id: 'plain', label: 'Link only', href: 'https://example.org/' },
+      { id: 'off', label: 'Off', href: 'https://example.org/off', disabled: true },
+    ],
+  });
+  m.setViewer(v);
+  v.emit('click', v.event(1));
+  const items = m.element.querySelectorAll('.phylo-node-menu__item');
+  assert.deepEqual(
+    items.map((b) => b.tagName),
+    ['A', 'A', 'BUTTON'],
+    'a disabled item is not a link',
+  );
+  assert.equal(items[0].href, 'https://www.gbif.org/taxon/ABC');
+  assert.equal(items[0].target, '_blank');
+  assert.equal(items[0].rel, 'noopener noreferrer');
+  assert.equal(items[1].target, undefined);
+  const ev = items[0].dispatch('click', { ctrlKey: true });
+  assert.equal(ev.defaultPrevented, false, 'the menu leaves the click to the browser, which follows the link');
+  assert.deepEqual(got, [[1, true]], 'onSelect: the node event and the click on the item');
+  assert.equal(m.isOpen(), true, 'still open until the browser has followed the link');
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(m.isOpen(), false);
+  v.emit('click', v.event(1));
+  m.element.querySelectorAll('.phylo-node-menu__item')[1].click(); // no onSelect: nothing to run, and no error
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(m.isOpen(), false);
+});
+
 test('NodeMenu title and default tooltip name a clade without its support value, through formatLabel', () => {
   const v = fakeViewer("((A:1,B:1)'95:Chelodina_ott1':1,(C:1,D:1)97:1)root;");
   const m = new NodeMenu({ items: () => [{ id: 'a', label: 'A', onSelect() {} }] });
