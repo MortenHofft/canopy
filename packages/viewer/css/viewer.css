@@ -212,6 +212,7 @@
 
 .phylo-node-menu__item {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   padding: 6px 8px;
   border: 0;
@@ -221,6 +222,10 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+a.phylo-node-menu__item {
+  text-decoration: none;
 }
 
 .phylo-node-menu__item:hover:not(:disabled),

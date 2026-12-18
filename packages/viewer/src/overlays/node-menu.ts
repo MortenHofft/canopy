@@ -21,7 +21,14 @@ export interface NodeMenuItem {
   /** Shown under the label (and as its title). */
   hint?: string;
   disabled?: boolean;
-  onSelect(e: TreeEvent): void;
+  /** Make the item a real link (an `<a>`): the URL shows on hover and middle click, right click and Ctrl/Cmd+click open it as any link does.
+   *  Not for a `disabled` item. `onSelect`, if given, also runs on a click (it can `preventDefault()` the second argument to stop the link). */
+  href?: string;
+  /** The link's `target` (`'_blank'` for a new tab); `rel="noopener noreferrer"` is always set. */
+  target?: string;
+  /** Run on a choice (a click, or Enter or Space on the focused item): `e` is the event the menu is for (the click on the node), `ev` the
+   *  click on the item itself, so its modifier keys are available. Optional with an `href`. */
+  onSelect?(e: TreeEvent, ev: MouseEvent): void;
 }
 
 export interface NodeMenuOptions extends Omit<ControlOptions, 'position' | 'target'> {
@@ -72,11 +79,12 @@ export class NodeMenu extends BaseControl {
     this.domListen(this.element, 'focusout', (e) => {
       if (this.open && !this.element.contains(e.relatedTarget as Node | null)) this.close(false);
     });
-    this.domListen(this.element, 'click', (e) => {
-      const b = (e.target as Element).closest('button');
-      if (b?.classList.contains('phylo-node-menu__close')) return this.close(true);
-      const it = b && this.open?.items.find((x) => x.id === b.dataset.action);
-      if (it && !it.disabled) this.choose(it);
+    this.domListen(this.element, 'click', (ev) => {
+      const t = ev.target as Element;
+      if (t.closest('.phylo-node-menu__close')) return this.close(true);
+      const el = t.closest<HTMLElement>('.phylo-node-menu__item');
+      const it = el && this.open?.items.find((x) => x.id === el.dataset.action);
+      if (it && !it.disabled) this.choose(it, ev as MouseEvent);
     });
   }
 
@@ -114,12 +122,18 @@ export class NodeMenu extends BaseControl {
     el.replaceChildren(
       head,
       ...items.map((it) => {
-        const b = document.createElement('button');
-        b.type = 'button';
+        const link = it.href !== undefined && it.disabled !== true;
+        const b = link ? document.createElement('a') : document.createElement('button');
+        if (link) {
+          const a = b as HTMLAnchorElement;
+          a.href = it.href!;
+          if (it.target !== undefined) a.target = it.target;
+          a.rel = 'noopener noreferrer';
+        } else (b as HTMLButtonElement).type = 'button';
         b.className = 'phylo-node-menu__item';
         b.setAttribute('role', 'menuitem');
         b.dataset.action = it.id;
-        b.disabled = it.disabled === true;
+        if (!link) (b as HTMLButtonElement).disabled = it.disabled === true;
         if (it.hint) b.title = it.hint;
         b.textContent = it.label;
         if (it.hint) {
@@ -155,11 +169,17 @@ export class NodeMenu extends BaseControl {
     if (refocusTree) this.viewer?.focus();
   }
 
-  private choose(it: NodeMenuItem): void {
+  private choose(it: NodeMenuItem, ev: MouseEvent): void {
     const e = this.open!.e;
     this.refocus = true;
-    this.close(true);
-    it.onSelect(e);
+    if (it.href !== undefined) {
+      // a link: the browser follows it after this handler returns, so the anchor must still be in the page until then
+      it.onSelect?.(e, ev);
+      setTimeout(() => this.close(true), 0);
+    } else {
+      this.close(true);
+      it.onSelect?.(e, ev);
+    }
     requestAnimationFrame(() => {
       this.refocus = false; // a re-creation of the viewer, if any, happened in this task
     });
@@ -183,8 +203,8 @@ export class NodeMenu extends BaseControl {
   }
 
   /** The enabled items, in order (not the close button). */
-  private items(): HTMLButtonElement[] {
-    return Array.from(this.element.querySelectorAll<HTMLButtonElement>('.phylo-node-menu__item')).filter((b) => !b.disabled);
+  private items(): HTMLElement[] {
+    return Array.from(this.element.querySelectorAll<HTMLElement>('.phylo-node-menu__item')).filter((b) => !(b as HTMLButtonElement).disabled);
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -196,7 +216,7 @@ export class NodeMenu extends BaseControl {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
     const btns = this.items();
-    const k = btns.indexOf(document.activeElement as HTMLButtonElement);
+    const k = btns.indexOf(document.activeElement as HTMLElement);
     btns[(k + (e.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length]?.focus();
   }
 }
