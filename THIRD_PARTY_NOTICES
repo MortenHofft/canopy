@@ -6,7 +6,7 @@ Canopy is licensed under Apache-2.0 (see LICENSE). The demo site ships the follo
 Toolbar icons of the tree explorer (examples/explorer)
 
 Source: reactreejs 1.0.3, https://github.com/vaaloo/reactreejs (src/icons.tsx and the inline SVGs of src/Reactree.tsx)
-Used in: examples/explorer/src/icons.tsx
+Used in: packages/react/src/icons/reactree.tsx (exported as @canopy/react/icons)
 Licence: MIT
 
 MIT License
@@ -29,7 +29,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Click action icons of the tree explorer (examples/explorer)
 
 Source: SVG paths copied from react-icons 5.5.0, https://github.com/react-icons/react-icons (each icon under its own set's licence)
-Used in: examples/explorer/src/icons-click.tsx
+Used in: packages/react/src/icons/click.tsx
 
   Colour    IoMdColorFill           Ionicons 4, https://github.com/ionic-team/ionicons, MIT, Copyright (c) 2015-present Ionic
   Reroot    BsFillSkipStartFill     Bootstrap Icons, https://github.com/twbs/icons, MIT, Copyright (c) 2019-2024 The Bootstrap Authors
@@ -37,7 +37,7 @@ Used in: examples/explorer/src/icons-click.tsx
 Icons of the tree explorer's toolbar and click actions (examples/explorer)
 
 Source: SVG paths copied from Feather 4.29.2, https://github.com/feathericons/feather, MIT, Copyright (c) 2013-2023 Cole Bemis
-Used in: examples/explorer/src/icons-feather.tsx
+Used in: packages/react/src/icons/feather.tsx
 
   Subtree, Up one level, Back to root  arrow-down-right, corner-up-left (Back to root with a bar added)
   Fit, Inspect                         maximize, mouse-pointer

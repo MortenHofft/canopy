@@ -4,18 +4,24 @@
   "private": true,
   "description": "React component for @canopy/viewer: <TreeView> with props for state, callbacks for interaction and a ref for the imperative API.",
   "type": "module",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND MIT",
   "sideEffects": false,
   "exports": {
     ".": {
       "@canopy/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./icons": {
+      "@canopy/source": "./src/icons/index.ts",
+      "types": "./dist/icons/index.d.ts",
+      "default": "./dist/icons/index.js"
     }
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "THIRD_PARTY_NOTICES"
   ],
   "scripts": {
     "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",

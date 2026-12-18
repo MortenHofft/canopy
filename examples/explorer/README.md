@@ -4,8 +4,8 @@ The styled showcase of `@canopy`, and the counterpart of the [playground](../pla
 option and theme token in a panel); this is what an application built on the library looks like when it is styled, with toolbars, tools,
 a node menu, panels and an export menu around `<TreeView>`. The drawing, the events and the views come from the viewer, the edits and the
 views of the tree from `@canopy/tree-ops`. It is also the seed of a drop-in widget. Its look started from
-[Reactree](https://github.com/vaaloo/reactreejs) (reactreejs 1.0.3), and most icons in `src/icons.tsx` are Reactree's, used under its MIT
-licence; the click action icons in `src/icons-click.tsx` are paths copied from react-icons (each under its set's licence, in `THIRD_PARTY_NOTICES`); Inspect, Fit, Subtree, Collapse (also on Collapse to 50 clades), Expand all, Up one level and Back to root in `src/icons-feather.tsx` are Feather's (MIT, copied, two with an arrow mirrored; Back to root with a bar added); the newer controls have icons drawn for this repository in `src/icons-ours.tsx`.
+[Reactree](https://github.com/vaaloo/reactreejs) (reactreejs 1.0.3), and most icons in `@canopy/react/icons` (`packages/react/src/icons/reactree.tsx`) are Reactree's, used under its MIT
+licence; the click action icons in `icons/click.tsx` are paths copied from react-icons (each under its set's licence, in `THIRD_PARTY_NOTICES`); Inspect, Fit, Subtree, Collapse (also on Collapse to 50 clades), Expand all, Up one level and Back to root in `icons/feather.tsx` are Feather's (MIT, copied, two with an arrow mirrored; Back to root with a bar added); the newer controls have icons drawn for this repository in `icons/ours.tsx`.
 
 ```
 npm run dev -w examples/explorer    # http://127.0.0.1:5309 (?tree=<id> from src/trees.ts, ?theme=dark, ?debug=1)
@@ -18,27 +18,29 @@ Chromium).
 |---|---|
 | [`src/Explorer.tsx`](src/Explorer.tsx) | the component: toolbars, tools, node menu, panels, `<TreeView>` |
 | [`src/explorer.css`](src/explorer.css) | the look as `--ex-*` custom properties, mapped onto the viewer's `--phylo-*` theme (light and dark) |
-| [`src/icons.tsx`](src/icons.tsx) | Reactree's SVG icons, copied under its MIT licence (notice in the file) |
-| [`src/icons-feather.tsx`](src/icons-feather.tsx) | Feather icons copied as SVG (the `fi` set of react-icons has them): Fit, Inspect, Subtree, Up one level, Back to root (Feather corner-up-left with a bar left of the arrow), and Collapse and Expand with the lower-left arrow mirrored to the right |
-| [`src/icons-ours.tsx`](src/icons-ours.tsx) | icons drawn for this repository, in the same style (14 px, `currentColor`) |
+| [`icons/reactree.tsx`](../../packages/react/src/icons/reactree.tsx) | Reactree's SVG icons, copied under its MIT licence (notice in the file), exported from `@canopy/react/icons` |
+| [`icons/feather.tsx`](../../packages/react/src/icons/feather.tsx) | Feather icons copied as SVG (the `fi` set of react-icons has them): Fit, Inspect, Subtree, Up one level, Back to root (Feather corner-up-left with a bar left of the arrow), and Collapse and Expand with the lower-left arrow mirrored to the right |
+| [`icons/ours.tsx`](../../packages/react/src/icons/ours.tsx) | icons drawn for this repository, in the same style (14 px, `currentColor`) |
 | [`src/trees.ts`](src/trees.ts), [`src/trees.json`](src/trees.json) | the trees: the playground's catalogue (`../shared/catalogue.json`, shared) plus this example's `extras` and `overrides` |
 | [`src/DebugPanel.tsx`](src/DebugPanel.tsx), [`src/debug.ts`](src/debug.ts) | the debug panel (`?debug=1`) and a view written down and restored (`?view=`) |
 | [`src/TreePicker.tsx`](src/TreePicker.tsx) | the tree picker: the groups, and a last option that opens a file input, as the playground's (`../shared/picker.ts`) |
 
 ## Reusing its icons
 
-Most of the explorer's glyphs are not ours, so copying them carries a notice (`THIRD_PARTY_NOTICES` has the texts):
+The icons are exported as React components from `@canopy/react/icons` (the source is `packages/react/src/icons/`, and the explorer imports it
+from there). Most glyphs are not ours, so the package carries their notices (`packages/react/THIRD_PARTY_NOTICES`, shipped in the tarball, with
+a `check:packages` check that it is there):
 
-| File | Origin | Licence | If you copy one |
-|---|---|---|---|
-| `src/icons.tsx` (the Rectangular and Circular layout icons, search, export and the rest of the toolbar) | Reactree (reactreejs 1.0.3) | MIT | keep Reactree's copyright and licence notice |
-| `src/icons-click.tsx` (the click actions Reroot and Colour) | paths from react-icons, each under its set's licence | see `THIRD_PARTY_NOTICES` | keep that set's notice |
-| `src/icons-feather.tsx` (Inspect, Fit, Subtree, Collapse, Expand all, Up one level, Back to root) | Feather | MIT | keep Feather's notice |
-| `src/icons-ours.tsx` | drawn for this repository | Apache-2.0 | none beyond the repository's licence |
+| File | Origin | Licence |
+|---|---|---|
+| `reactree.tsx` (the Rectangular and Circular layout icons, search, export and the rest of the toolbar) | Reactree (reactreejs 1.0.3) | MIT |
+| `click.tsx` (the click actions Reroot and Colour) | paths from react-icons: Bootstrap Icons and Ionicons | MIT, MIT |
+| `feather.tsx` (Inspect, Fit, Subtree, Collapse, Expand all, Up one level, Back to root) | Feather | MIT |
+| `ours.tsx` | drawn for this repository | Apache-2.0 |
 
-So the layout icons are **not** Apache-2.0: an app that copies them needs the MIT notice of Reactree. They are not exported from a package,
-because a package would have to carry those notices; apps that want other glyphs can draw their own (the click actions are five: Inspect,
-Collapse, Subtree, Reroot, Colour, see the table below).
+So the layout icons are **not** Apache-2.0: an app that copies them out of the package, instead of importing them, needs Reactree's MIT notice
+with them. Reactree's glyphs matched no other icon set I compared (Lucide, Tabler, Feather, Heroicons, Material Design Icons), so I take them to be
+Reactree's own (**unverified**).
 
 ## What the explorer demonstrates
 

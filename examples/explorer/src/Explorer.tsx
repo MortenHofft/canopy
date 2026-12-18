@@ -20,10 +20,7 @@ import {
   type SearchIndex,
   type TreeSnapshot,
 } from '@canopy/viewer';
-import * as I from './icons.tsx';
-import * as J from './icons-ours.tsx';
-import * as K from './icons-click.tsx';
-import * as F from './icons-feather.tsx';
+import * as I from '@canopy/react/icons';
 import { Scroller } from './Scroller.tsx';
 import { DebugPanel } from './DebugPanel.tsx';
 import { restoredSettings, type DebugInfo } from './debug.ts';
@@ -31,7 +28,7 @@ import { restoredSettings, type DebugInfo } from './debug.ts';
 const PHONE = '(max-width: 640px)';
 /** What a click on a node or tip does: the node menu (inspect), or one action at once. */
 type ClickAction = 'inspect' | 'collapse' | 'subtree' | 'reroot' | 'colour';
-const CLICK_ICONS = { inspect: F.IconInspect, collapse: F.IconCollapse, subtree: F.IconSubtree, reroot: K.IconReroot, colour: K.IconColour };
+const CLICK_ICONS = { inspect: I.IconInspect, collapse: I.IconCollapse, subtree: I.IconSubtree, reroot: I.IconReroot, colour: I.IconColour };
 type Layout = 'rectangular' | 'radial';
 type NodeLabelMode = 'none' | 'support' | 'length';
 type HighlightStyle = 'band' | 'dim' | 'both';
@@ -850,7 +847,7 @@ export function Explorer({
       <>
         <div className="ex-group" role="group" aria-label="Clade shown">
           <button type="button" aria-label="Back to root" data-tip="Back to root: show the whole tree again" onClick={() => navigate(ops.NO_FOCUS)}>
-            <F.IconToStart />
+            <I.IconToStart />
           </button>
           <button
             type="button"
@@ -859,7 +856,7 @@ export function Explorer({
             data-tip="Up one level: show the clade that contains the one shown"
             onClick={() => navigate(ops.focusUp(tree, focus))}
           >
-            <F.IconUpLevel />
+            <I.IconUpLevel />
           </button>
         </div>
         {!phone && <div className="ex-divider" />}
@@ -924,7 +921,7 @@ export function Explorer({
           </button>
         </div>
         <button type="button" className="ex-btn" aria-label="Fit tree" data-tip="Fit tree" onClick={() => viewer?.fit(false)}>
-          <F.IconFit />
+          <I.IconFit />
         </button>
         <div className="ex-pinned">
           <button
@@ -949,7 +946,7 @@ export function Explorer({
               aria-expanded={menu !== 'closed'}
               onClick={() => setMenu((m) => (m === 'closed' ? 'main' : 'closed'))}
             >
-              <J.IconMore />
+              <I.IconMore />
             </button>
           </div>
         </div>
@@ -1074,7 +1071,7 @@ export function Explorer({
               </span>
             )}
             <label className="ex-select ex-select--bare" title="How the matches show: a band on the row, everything else dimmed, or both">
-              <J.IconHighlight />
+              <I.IconHighlight />
               <select aria-label="Highlight style" value={highlightStyle} onChange={(e) => setHighlightStyle(e.target.value as HighlightStyle)}>
                 <option value="band">band</option>
                 <option value="dim">dim</option>
@@ -1278,28 +1275,28 @@ export function Explorer({
                   [
                     `Collapse to ${OVERVIEW_ROWS} clades`,
                     'Largest clades open, the rest collapsed',
-                    <F.IconCollapse key="i" />,
+                    <I.IconCollapse key="i" />,
                     overviewOfShown,
                     shown.tipCount > OVERVIEW_ROWS,
                   ],
                   [
                     'Expand all',
                     `${collapsed.length} collapsed clades open again`,
-                    <F.IconExpand key="i" />,
+                    <I.IconExpand key="i" />,
                     () => setCollapsed([]),
                     collapsed.length > 0,
                   ],
                   [
                     'Ladderize ascending',
                     'Smallest clades at top',
-                    <J.IconLadderBy key="i" />,
+                    <I.IconLadderBy key="i" />,
                     () => apply((t) => ops.ladderise(t, { by: 'tips' }), 'Ladderize'),
                     true,
                   ],
                   [
                     'Ladderize descending',
                     'Largest clades at top',
-                    <J.IconLadderBy key="i" descending />,
+                    <I.IconLadderBy key="i" descending />,
                     () => apply((t) => ops.ladderise(t, { by: 'tips', order: 'decreasing' }), 'Ladderize'),
                     true,
                   ],

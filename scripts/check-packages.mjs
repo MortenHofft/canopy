@@ -46,11 +46,20 @@ for (const name of PACKAGES) {
   ok(stale.length === 0, `dist/ has no output without a source${stale.length ? ': ' + stale.join(', ') : ''}`);
   const [packed] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: dir, encoding: 'utf8' }));
   const files = packed.files.map((f) => f.path);
-  const unexpected = files.filter((f) => !/^(dist\/|src\/|css\/|README\.md$|LICENSE$|package\.json$)/.test(f));
+  const unexpected = files.filter((f) => !/^(dist\/|src\/|css\/|README\.md$|LICENSE$|THIRD_PARTY_NOTICES$|package\.json$)/.test(f));
   ok(
     unexpected.length === 0,
-    `tarball holds only dist/, src/, css/, README, LICENSE, package.json${unexpected.length ? ': also ' + unexpected.join(', ') : ''}`,
+    `tarball holds only dist/, src/, css/, README, LICENSE, THIRD_PARTY_NOTICES, package.json${unexpected.length ? ': also ' + unexpected.join(', ') : ''}`,
   );
+  // a package that ships third-party material ships its notices: the file is packed and names every copyright holder of the icons
+  if (fs.existsSync(path.join(dir, 'THIRD_PARTY_NOTICES'))) {
+    const notices = fs.readFileSync(path.join(dir, 'THIRD_PARTY_NOTICES'), 'utf8');
+    const holders = ['Valentin Gorgodian', 'Cole Bemis', 'Ionic', 'Bootstrap Authors'];
+    ok(
+      files.includes('THIRD_PARTY_NOTICES') && holders.every((h) => notices.includes(h)),
+      'THIRD_PARTY_NOTICES is in the tarball and names Reactree, Feather, Ionicons and Bootstrap Icons',
+    );
+  }
   ok(files.includes('dist/index.d.ts') && files.some((f) => f.endsWith('.js.map')), 'tarball has declarations and source maps');
   console.log(`  ${files.length} files, ${(packed.size / 1024).toFixed(1)} kB packed, ${(packed.unpackedSize / 1024).toFixed(1)} kB unpacked`);
   // the single-file browser build (pages without a build step): present, packed, self-contained
@@ -202,6 +211,13 @@ const SCENARIOS = [
     name: 'react: TreeView',
     code: `import { TreeView } from '@canopy/react'; console.log(TreeView);`,
     forbid: ['controls/search.js', 'controls/legend.js', 'controls/defaults.js', 'controls/layout-toggle.js', 'packages/viewer/dist/overview.js'],
+    external: ['react', 'react-dom', 'react/jsx-runtime'],
+  },
+  {
+    // one icon: its own file only, none of the other sets and nothing of the viewer
+    name: 'react/icons: one icon',
+    code: `import { IconSearch } from '@canopy/react/icons'; console.log(IconSearch);`,
+    forbid: ['icons/feather.js', 'icons/click.js', 'icons/ours.js', 'packages/react/dist/TreeView.js', 'packages/viewer/'],
     external: ['react', 'react-dom', 'react/jsx-runtime'],
   },
   {
