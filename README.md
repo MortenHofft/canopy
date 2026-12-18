@@ -13,7 +13,7 @@ viewers, ran a spike with a test harness, and recorded measurements and the reco
 | [`@canopy/viewer`](packages/viewer) | The viewer: Canvas 2D, level-of-detail rendering, rectangular and radial layouts, aligned columns, events and an imperative API. No framework. |
 | [`@canopy/react`](packages/react) | `<TreeView>`, a React component over the viewer. |
 | [`@canopy/tree-ops`](packages/tree-ops) | Tree operations a user applies: reroot, midpoint root, ladderise, rotate, swap, reorder, collapse, prune, subtree. No rendering. |
-| [`@canopy/io`](packages/io) | Newick and NEXUS parsers, a Newick writer and the `TreeModel` they produce. |
+| [`@canopy/io`](packages/io) | Newick and NEXUS parsers, a Newick writer and the `TreeModel` they produce, and `parseInWorker` for large files (see [Large files](packages/io/README.md#parsing-in-a-web-worker)). |
 
 Examples:
 
